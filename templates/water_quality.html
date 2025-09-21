@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block title %}Water Quality Monitor - AquaFarm Pro{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center mb-3">
+                <a href="{{ url_for('home') }}" class="btn btn-outline-secondary me-3">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Home
+                </a>
+                <div>
+                    <h1 class="h2 fw-bold mb-1">
+                        <i class="fas fa-tint me-2 text-info"></i>
+                        Water Quality Monitoring
+                    </h1>
+                    <p class="text-muted mb-0">Real-time monitoring of critical water parameters</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Parameters -->
+    <div class="row mb-4">
+        <div class="col-lg-2 col-md-4 col-6 mb-3">
+            <div class="card parameter-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-thermometer-half fa-2x text-danger mb-2"></i>
+                    <h5 class="fw-bold">{{ current_params.temperature }}</h5>
+                    <p class="text-muted mb-0">Temperature</p>
+                    <span class="badge bg-success">Optimal</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6 mb-3">
+            <div class="card parameter-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-vial fa-2x text-primary mb-2"></i>
+                    <h5 class="fw-bold">{{ current_params.ph }}</h5>
+                    <p class="text-muted mb-0">pH Level</p>
+                    <span class="badge bg-success">Optimal</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6 mb-3">
+            <div class="card parameter-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-wind fa-2x text-info mb-2"></i>
+                    <h5 class="fw-bold">{{ current_params.dissolved_oxygen }}</h5>
+                    <p class="text-muted mb-0">Dissolved O₂</p>
+                    <span class="badge bg-success">Good</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6 mb-3">
+            <div class="card parameter-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                    <h5 class="fw-bold">{{ current_params.ammonia }}</h5>
+                    <p class="text-muted mb-0">Ammonia</p>
+                    <span class="badge bg-warning">Monitor</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6 mb-3">
+            <div class="card parameter-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-flask fa-2x text-secondary mb-2"></i>
+                    <h5 class="fw-bold">{{ current_params.nitrite }}</h5>
+                    <p class="text-muted mb-0">Nitrite</p>
+                    <span class="badge bg-success">Good</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6 mb-3">
+            <div class="card parameter-card text-center">
+                <div class="card-body">
+                    <i class="fas fa-atom fa-2x text-success mb-2"></i>
+                    <h5 class="fw-bold">{{ current_params.nitrate }}</h5>
+                    <p class="text-muted mb-0">Nitrate</p>
+                    <span class="badge bg-success">Normal</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Water Quality Trends (7 Days)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="waterQualityChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Recommendations
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Temperature is within optimal range for prawn growth
+                        </li>
+                        <li class="mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            pH levels are well maintained and stable
+                        </li>
+                        <li class="mb-3">
+                            <i class="fas fa-exclamation-circle text-warning me-2"></i>
+                            Monitor ammonia levels - slightly elevated, consider water exchange
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Dissolved oxygen levels are adequate for current stocking density
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-tasks me-2"></i>Action Items
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="action-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Water Exchange (15%)</span>
+                            <span class="badge bg-warning">Due Tomorrow</span>
+                        </div>
+                        <small class="text-muted">Reduce ammonia levels</small>
+                    </div>
+                    <div class="action-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Aeration System Check</span>
+                            <span class="badge bg-info">Scheduled</span>
+                        </div>
+                        <small class="text-muted">Maintain DO levels</small>
+                    </div>
+                    <div class="action-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>pH Buffer Addition</span>
+                            <span class="badge bg-success">Completed</span>
+                        </div>
+                        <small class="text-muted">Maintain alkalinity</small>
+                    </div>
+                    <button class="btn btn-primary btn-sm w-100 mt-2">
+                        <i class="fas fa-plus me-1"></i>Add New Task
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    initializeWaterQualityChart();
+});
+
+function initializeWaterQualityChart() {
+    const ctx = document.getElementById('waterQualityChart').getContext('2d');
+    const trendData = {{ trend_data | tojson | safe }};
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: trendData.dates,
+            datasets: [{
+                label: 'Temperature (°C)',
+                data: trendData.temperature,
+                borderColor: '#dc3545',
+                backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                yAxisID: 'y'
+            }, {
+                label: 'pH Level',
+                data: trendData.ph,
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                yAxisID: 'y1'
+            }, {
+                label: 'Dissolved Oxygen (mg/L)',
+                data: trendData.oxygen,
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                yAxisID: 'y2'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            scales: {
+                x: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Date'
+                    }
+                },
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Temperature (°C)'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'pH Level'
+                    },
+                    grid: {
+                        drawOnChartArea: false
+                    }
+                },
+                y2: {
+                    type: 'linear',
+                    display: false,
+                    position: 'right'
+                }
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Water Quality Parameters Over Time'
+                }
+            }
+        }
+    });
+}
+</script>
+
+<style>
+.parameter-card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.parameter-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+}
+
+.action-item {
+    border-left: 4px solid #007bff;
+    padding-left: 10px;
+    margin-left: 5px;
+}
+</style>
+{% endblock %}

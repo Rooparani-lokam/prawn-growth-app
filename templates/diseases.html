@@ -1,0 +1,459 @@
+{% extends "base.html" %}
+
+{% block title %}Disease Management - AquaFarm Pro{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center mb-3">
+                <a href="{{ url_for('home') }}" class="btn btn-outline-secondary me-3">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Home
+                </a>
+                <div>
+                    <h1 class="h2 fw-bold mb-1">
+                        <i class="fas fa-shield-alt me-2 text-danger"></i>
+                        Disease Management System
+                    </h1>
+                    <p class="text-muted mb-0">Comprehensive database of major prawn diseases with prevention and treatment protocols</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disease Cards -->
+    <div class="row">
+        {% for key, disease in disease_data.items() %}
+        <div class="col-lg-6 mb-4">
+            <div class="card disease-card h-100 shadow-sm {% if disease.severity == 'Critical' %}border-danger{% elif disease.severity == 'High' %}border-warning{% else %}border-info{% endif %}">
+                <div class="card-header {% if disease.severity == 'Critical' %}bg-danger text-white{% elif disease.severity == 'High' %}bg-warning text-dark{% else %}bg-info text-white{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">{{ disease.name }}</h5>
+                        <span class="badge {% if disease.severity == 'Critical' %}bg-light text-danger{% elif disease.severity == 'High' %}bg-light text-warning{% else %}bg-light text-info{% endif %}">
+                            {{ disease.severity }}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <small>{{ disease.type }} Disease</small>
+                        <small><strong>Mortality: {{ disease.mortality_rate }}</strong></small>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ disease.description }}</p>
+
+                    <div class="disease-info mb-3">
+                        <h6 class="fw-bold text-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Key Symptoms
+                        </h6>
+                        <ul class="list-unstyled">
+                            {% for symptom in disease.symptoms[:3] %}
+                            <li class="mb-1">
+                                <i class="fas fa-dot-circle me-2 text-danger small"></i>
+                                {{ symptom }}
+                            </li>
+                            {% endfor %}
+                            {% if disease.symptoms|length > 3 %}
+                            <li class="text-muted small">+ {{ disease.symptoms|length - 3 }} more symptoms...</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <button class="btn btn-outline-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#diseaseModal{{ loop.index }}">
+                                <i class="fas fa-info-circle me-1"></i>Full Details
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <button class="btn btn-outline-success btn-sm w-100" onclick="downloadProtocol('{{ key }}')">
+                                <i class="fas fa-download me-1"></i>Protocol
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Disease Detail Modal -->
+        <div class="modal fade" id="diseaseModal{{ loop.index }}" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header {% if disease.severity == 'Critical' %}bg-danger text-white{% elif disease.severity == 'High' %}bg-warning text-dark{% else %}bg-info text-white{% endif %}">
+                        <h5 class="modal-title">{{ disease.name }}</h5>
+                        <button type="button" class="btn-close {% if disease.severity != 'High' %}btn-close-white{% endif %}" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+                                <div class="alert alert-{% if disease.severity == 'Critical' %}danger{% elif disease.severity == 'High' %}warning{% else %}info{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>{{ disease.type }} Disease - {{ disease.severity }} Risk</strong>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-dark">Mortality Rate: {{ disease.mortality_rate }}</span>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <p class="mb-0">{{ disease.description }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-lg-4 mb-4">
+                                <div class="card border-danger">
+                                    <div class="card-header bg-danger text-white">
+                                        <h6 class="card-title mb-0">
+                                            <i class="fas fa-exclamation-triangle me-2"></i>Symptoms
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-unstyled">
+                                            {% for symptom in disease.symptoms %}
+                                            <li class="mb-2">
+                                                <i class="fas fa-dot-circle me-2 text-danger small"></i>
+                                                {{ symptom }}
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4 mb-4">
+                                <div class="card border-success">
+                                    <div class="card-header bg-success text-white">
+                                        <h6 class="card-title mb-0">
+                                            <i class="fas fa-shield-alt me-2"></i>Prevention
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-unstyled">
+                                            {% for prevention in disease.prevention %}
+                                            <li class="mb-2">
+                                                <i class="fas fa-check-circle me-2 text-success small"></i>
+                                                {{ prevention }}
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4 mb-4">
+                                <div class="card border-info">
+                                    <div class="card-header bg-info text-white">
+                                        <h6 class="card-title mb-0">
+                                            <i class="fas fa-medkit me-2"></i>Treatment
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-unstyled">
+                                            {% for treatment in disease.treatment %}
+                                            <li class="mb-2">
+                                                <i class="fas fa-pills me-2 text-info small"></i>
+                                                {{ treatment }}
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Emergency Action Plan -->
+                        <div class="emergency-plan">
+                            <h6 class="fw-bold text-danger">
+                                <i class="fas fa-exclamation-circle me-2"></i>Emergency Action Plan
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="alert alert-light border-start border-danger border-5">
+                                        <h6 class="fw-bold">Immediate Actions (0-24 hours)</h6>
+                                        <ol class="mb-0 small">
+                                            <li>Isolate affected prawns immediately</li>
+                                            <li>Test water quality parameters</li>
+                                            <li>Document symptoms and mortality rate</li>
+                                            <li>Contact veterinarian or aquaculture specialist</li>
+                                        </ol>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="alert alert-light border-start border-warning border-5">
+                                        <h6 class="fw-bold">Follow-up Actions (24-72 hours)</h6>
+                                        <ol class="mb-0 small">
+                                            <li>Implement treatment protocol</li>
+                                            <li>Increase water exchange rate</li>
+                                            <li>Monitor remaining population</li>
+                                            <li>Adjust feeding schedule</li>
+                                        </ol>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-success" onclick="downloadProtocol('{{ key }}')">
+                            <i class="fas fa-download me-1"></i>Download Protocol
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="addToWatchList('{{ key }}')">
+                            <i class="fas fa-eye me-1"></i>Add to Watch List
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Disease Prevention Dashboard -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>Disease Prevention Dashboard
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h6 class="fw-bold mb-3">Prevention Checklist</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="checklist-group mb-4">
+                                        <h6 class="text-primary">Water Quality Management</h6>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="check1">
+                                            <label class="form-check-label" for="check1">Daily temperature monitoring</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="check2">
+                                            <label class="form-check-label" for="check2">pH level maintenance (7.0-8.5)</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="check3">
+                                            <label class="form-check-label" for="check3">Dissolved oxygen > 5 mg/L</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="check4">
+                                            <label class="form-check-label" for="check4">Regular water exchange (10-15%)</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="checklist-group mb-4">
+                                        <h6 class="text-success">Biosecurity Measures</h6>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="check5">
+                                            <label class="form-check-label" for="check5">Quarantine new stock (14-21 days)</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="check6">
+                                            <label class="form-check-label" for="check6">Disinfect equipment regularly</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="check7">
+                                            <label class="form-check-label" for="check7">Control farm access</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="check8">
+                                            <label class="form-check-label" for="check8">Regular health screening</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="prevention-score-card text-center">
+                                <h6 class="fw-bold mb-3">Prevention Score</h6>
+                                <div class="prevention-score-circle mb-3">
+                                    <canvas id="preventionScoreChart" width="120" height="120"></canvas>
+                                    <div class="score-overlay">
+                                        <span id="preventionScore" class="h3 fw-bold">0%</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary btn-sm" onclick="updatePreventionScore()">
+                                    <i class="fas fa-sync me-1"></i>Update Score
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Prevention score chart
+let preventionChart = null;
+
+function updatePreventionScore() {
+    const checkboxes = document.querySelectorAll('.form-check-input:checked');
+    const totalCheckboxes = document.querySelectorAll('.form-check-input').length;
+    const score = Math.round((checkboxes.length / totalCheckboxes) * 100);
+
+    document.getElementById('preventionScore').textContent = score + '%';
+
+    if (preventionChart) {
+        preventionChart.destroy();
+    }
+
+    const ctx = document.getElementById('preventionScoreChart').getContext('2d');
+    preventionChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            datasets: [{
+                data: [score, 100 - score],
+                backgroundColor: [
+                    score >= 80 ? '#28a745' : score >= 60 ? '#ffc107' : '#dc3545',
+                    '#e9ecef'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+function downloadProtocol(diseaseKey) {
+    // Simulate protocol download
+    const protocols = {
+        'wssv': 'WSSV_Emergency_Protocol.pdf',
+        'vibriosis': 'Vibriosis_Treatment_Guide.pdf',
+        'black_gill': 'Black_Gill_Management_Protocol.pdf',
+        'ems': 'EMS_Prevention_Treatment_Guide.pdf',
+        'imnv': 'IMNV_Control_Protocol.pdf'
+    };
+
+    const protocolName = protocols[diseaseKey] || 'Disease_Protocol.pdf';
+
+    // Create a temporary download link
+    const link = document.createElement('a');
+    link.href = '#'; // In a real app, this would be the actual file URL
+    link.download = protocolName;
+    link.textContent = protocolName;
+
+    // Show download message
+    showToast(`Protocol downloaded: ${protocolName}`, 'success');
+}
+
+function addToWatchList(diseaseKey) {
+    // Simulate adding to watch list
+    const watchList = JSON.parse(localStorage.getItem('diseaseWatchList') || '[]');
+    if (!watchList.includes(diseaseKey)) {
+        watchList.push(diseaseKey);
+        localStorage.setItem('diseaseWatchList', JSON.stringify(watchList));
+        showToast('Disease added to watch list!', 'info');
+    } else {
+        showToast('Disease already in watch list!', 'warning');
+    }
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `toast show position-fixed top-0 end-0 m-3 bg-${type}`;
+    toast.style.zIndex = '9999';
+    toast.innerHTML = `
+        <div class="toast-body text-white">
+            <i class="fas fa-${type === 'success' ? 'check' : type === 'warning' ? 'exclamation' : 'info'}-circle me-2"></i>
+            ${message}
+            <button type="button" class="btn-close btn-close-white float-end" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
+    }, 4000);
+}
+
+// Initialize prevention score on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updatePreventionScore();
+
+    // Add event listeners to checkboxes
+    document.querySelectorAll('.form-check-input').forEach(checkbox => {
+        checkbox.addEventListener('change', updatePreventionScore);
+    });
+});
+</script>
+
+<style>
+.disease-card {
+    border: none;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.disease-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important;
+}
+
+.prevention-score-card {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.prevention-score-circle {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
+}
+
+.score-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.checklist-group .form-check {
+    margin-bottom: 8px;
+}
+
+.checklist-group .form-check-label {
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.emergency-plan {
+    border-top: 2px solid #dee2e6;
+    padding-top: 20px;
+    margin-top: 20px;
+}
+
+.modal-xl {
+    max-width: 1200px;
+}
+
+@media (max-width: 768px) {
+    .prevention-score-circle {
+        width: 100px;
+        height: 100px;
+    }
+
+    .modal-xl {
+        max-width: 95%;
+    }
+}
+</style>
+{% endblock %}

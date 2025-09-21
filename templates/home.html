@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AquaFarm Pro{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="h2 fw-bold mb-2">
+                    <i class="fas fa-tachometer-alt me-2 text-primary"></i>
+                    Farm Dashboard
+                </h1>
+                <p class="text-muted">Real-time monitoring and management of your prawn farming operations</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-primary">
+                        <i class="fas fa-fish"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ "{:,}".format(stats.total_prawns) }}</div>
+                        <div class="stat-label">Total Prawns</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-success">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ stats.survival_rate }}%</div>
+                        <div class="stat-label">Survival Rate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-warning">
+                        <i class="fas fa-weight"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ stats.avg_weight }}g</div>
+                        <div class="stat-label">Avg Weight</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stat-card">
+                <div class="stat-card-body">
+                    <div class="stat-icon bg-info">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ stats.days_to_market }}</div>
+                        <div class="stat-label">Days to Market</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Cards -->
+    <div class="row">
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card h-100">
+                <div class="feature-card-header">
+                    <div class="feature-icon bg-gradient-primary">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <h5 class="feature-title">AI Image Analysis</h5>
+                </div>
+                <div class="feature-card-body">
+                    <p class="feature-description">
+                        Upload prawn images for automated size measurement, health assessment, 
+                        and species identification using advanced computer vision technology.
+                    </p>
+                    <div class="feature-highlights">
+                        <span class="badge bg-light text-dark me-2">✓ Size Measurement</span>
+                        <span class="badge bg-light text-dark me-2">✓ Health Assessment</span>
+                        <span class="badge bg-light text-dark">✓ Species ID</span>
+                    </div>
+                </div>
+                <div class="feature-card-footer">
+                    <a href="{{ url_for('image_analysis') }}" class="btn btn-primary btn-block">
+                        <i class="fas fa-arrow-right me-1"></i> Analyze Images
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card h-100">
+                <div class="feature-card-header">
+                    <div class="feature-icon bg-gradient-success">
+                        <i class="fas fa-fish"></i>
+                    </div>
+                    <h5 class="feature-title">Species Database</h5>
+                </div>
+                <div class="feature-card-body">
+                    <p class="feature-description">
+                        Comprehensive information on 5 prawn species with detailed characteristics, 
+                        cultivation guidelines, and market data for optimal farming decisions.
+                    </p>
+                    <div class="feature-highlights">
+                        <span class="badge bg-light text-dark me-2">✓ 5 Species</span>
+                        <span class="badge bg-light text-dark me-2">✓ Cultivation Guide</span>
+                        <span class="badge bg-light text-dark">✓ Market Data</span>
+                    </div>
+                </div>
+                <div class="feature-card-footer">
+                    <a href="{{ url_for('species') }}" class="btn btn-success btn-block">
+                        <i class="fas fa-arrow-right me-1"></i> Browse Species
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card h-100">
+                <div class="feature-card-header">
+                    <div class="feature-icon bg-gradient-danger">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h5 class="feature-title">Disease Management</h5>
+                </div>
+                <div class="feature-card-body">
+                    <p class="feature-description">
+                        Complete disease database with symptoms, prevention protocols, 
+                        and treatment methods to maintain healthy prawn populations.
+                    </p>
+                    <div class="feature-highlights">
+                        <span class="badge bg-light text-dark me-2">✓ 5 Major Diseases</span>
+                        <span class="badge bg-light text-dark me-2">✓ Prevention</span>
+                        <span class="badge bg-light text-dark">✓ Treatment</span>
+                    </div>
+                </div>
+                <div class="feature-card-footer">
+                    <a href="{{ url_for('diseases') }}" class="btn btn-danger btn-block">
+                        <i class="fas fa-arrow-right me-1"></i> Manage Diseases
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card h-100">
+                <div class="feature-card-header">
+                    <div class="feature-icon bg-gradient-info">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h5 class="feature-title">Growth Tracking</h5>
+                </div>
+                <div class="feature-card-body">
+                    <p class="feature-description">
+                        Monitor growth patterns, predict harvest times, and optimize production 
+                        cycles with AI-powered analytics and visualization tools.
+                    </p>
+                    <div class="feature-highlights">
+                        <span class="badge bg-light text-dark me-2">✓ Growth Charts</span>
+                        <span class="badge bg-light text-dark me-2">✓ Predictions</span>
+                        <span class="badge bg-light text-dark">✓ Optimization</span>
+                    </div>
+                </div>
+                <div class="feature-card-footer">
+                    <a href="{{ url_for('growth_tracking') }}" class="btn btn-info btn-block">
+                        <i class="fas fa-arrow-right me-1"></i> Track Growth
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card h-100">
+                <div class="feature-card-header">
+                    <div class="feature-icon bg-gradient-secondary">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <h5 class="feature-title">Water Quality Monitor</h5>
+                </div>
+                <div class="feature-card-body">
+                    <p class="feature-description">
+                        Real-time monitoring of temperature, pH, oxygen levels, and other 
+                        critical water parameters with trend analysis and alerts.
+                    </p>
+                    <div class="feature-highlights">
+                        <span class="badge bg-light text-dark me-2">✓ Real-time Data</span>
+                        <span class="badge bg-light text-dark me-2">✓ Trend Analysis</span>
+                        <span class="badge bg-light text-dark">✓ Alerts</span>
+                    </div>
+                </div>
+                <div class="feature-card-footer">
+                    <a href="{{ url_for('water_quality') }}" class="btn btn-secondary btn-block">
+                        <i class="fas fa-arrow-right me-1"></i> Monitor Water
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card h-100">
+                <div class="feature-card-header">
+                    <div class="feature-icon bg-gradient-warning">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h5 class="feature-title">Feed Management</h5>
+                </div>
+                <div class="feature-card-body">
+                    <p class="feature-description">
+                        Optimize feeding schedules, calculate requirements, and track 
+                        nutrition programs for maximum growth and feed conversion efficiency.
+                    </p>
+                    <div class="feature-highlights">
+                        <span class="badge bg-light text-dark me-2">✓ Smart Scheduling</span>
+                        <span class="badge bg-light text-dark me-2">✓ Calculator</span>
+                        <span class="badge bg-light text-dark">✓ Nutrition</span>
+                    </div>
+                </div>
+                <div class="feature-card-footer">
+                    <a href="{{ url_for('feed_management') }}" class="btn btn-warning btn-block">
+                        <i class="fas fa-arrow-right me-1"></i> Manage Feed
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Farm Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="quick-stat">
+                                <h4 class="text-success">{{ stats.projected_harvest }}kg</h4>
+                                <p class="text-muted mb-0">Projected Harvest</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="quick-stat">
+                                <h4 class="text-primary">${{ "{:,.0f}".format(stats.projected_revenue) }}</h4>
+                                <p class="text-muted mb-0">Projected Revenue</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="quick-stat">
+                                <h4 class="text-warning">28.4°C</h4>
+                                <p class="text-muted mb-0">Water Temperature</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="quick-stat">
+                                <h4 class="text-info">7.7 pH</h4>
+                                <p class="text-muted mb-0">Water pH Level</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

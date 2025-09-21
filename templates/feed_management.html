@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Feed Management - AquaFarm Pro{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center mb-3">
+                <a href="{{ url_for('home') }}" class="btn btn-outline-secondary me-3">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Home
+                </a>
+                <div>
+                    <h1 class="h2 fw-bold mb-1">
+                        <i class="fas fa-utensils me-2 text-warning"></i>
+                        Feed Management System
+                    </h1>
+                    <p class="text-muted mb-0">Optimize feeding schedules and nutrition programs</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feed Statistics -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-weight fa-2x text-primary mb-2"></i>
+                    <h4 class="fw-bold">{{ feed_stats.total_feed_used }}kg</h4>
+                    <p class="text-muted mb-0">Total Feed Used</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-2x text-success mb-2"></i>
+                    <h4 class="fw-bold">{{ feed_stats.avg_fcr }}</h4>
+                    <p class="text-muted mb-0">Avg FCR</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-dollar-sign fa-2x text-warning mb-2"></i>
+                    <h4 class="fw-bold">${{ feed_stats.total_cost }}</h4>
+                    <p class="text-muted mb-0">Total Cost</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar-day fa-2x text-info mb-2"></i>
+                    <h4 class="fw-bold">{{ feed_stats.daily_feed }}kg</h4>
+                    <p class="text-muted mb-0">Daily Feed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-clock me-2"></i>Daily Feeding Schedule
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for item in feed_schedule %}
+                    <div class="schedule-item mb-3">
+                        <div class="row align-items-center">
+                            <div class="col-3">
+                                <span class="time-badge">{{ item.time }}</span>
+                            </div>
+                            <div class="col-6">
+                                <strong>{{ item.feed_type }}</strong>
+                            </div>
+                            <div class="col-3 text-end">
+                                <span class="badge bg-primary">{{ item.amount }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <button class="btn btn-success btn-sm w-100 mt-2">
+                        <i class="fas fa-plus me-1"></i>Add Feeding Time
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calculator me-2"></i>Feed Calculator
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Prawn Count:</label>
+                        <input type="number" id="prawnCount" class="form-control" value="1247">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Average Weight (g):</label>
+                        <input type="number" id="avgWeight" class="form-control" value="28.5" step="0.1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Feeding Rate (%):</label>
+                        <input type="number" id="feedingRate" class="form-control" value="5" step="0.5">
+                    </div>
+                    <button class="btn btn-primary w-100 mb-3" onclick="calculateFeed()">
+                        <i class="fas fa-calculator me-1"></i>Calculate Feed
+                    </button>
+
+                    <div class="calculation-results">
+                        <div class="result-item mb-2">
+                            <div class="d-flex justify-content-between">
+                                <span>Daily Feed Required:</span>
+                                <strong id="dailyFeed">1.77 kg</strong>
+                            </div>
+                        </div>
+                        <div class="result-item mb-2">
+                            <div class="d-flex justify-content-between">
+                                <span>Weekly Feed:</span>
+                                <strong id="weeklyFeed">12.39 kg</strong>
+                            </div>
+                        </div>
+                        <div class="result-item mb-2">
+                            <div class="d-flex justify-content-between">
+                                <span>Monthly Feed:</span>
+                                <strong id="monthlyFeed">53.1 kg</strong>
+                            </div>
+                        </div>
+                        <div class="result-item">
+                            <div class="d-flex justify-content-between">
+                                <span>Est. Monthly Cost:</span>
+                                <strong id="monthlyCost">$66.38</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function calculateFeed() {
+    const prawnCount = document.getElementById('prawnCount').value;
+    const avgWeight = document.getElementById('avgWeight').value;
+    const feedingRate = document.getElementById('feedingRate').value;
+
+    try {
+        const response = await fetch('/calculate-feed', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                prawn_count: parseInt(prawnCount),
+                avg_weight: parseFloat(avgWeight),
+                feeding_rate: parseFloat(feedingRate)
+            })
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+
+            document.getElementById('dailyFeed').textContent = data.daily_feed_kg + ' kg';
+            document.getElementById('weeklyFeed').textContent = data.weekly_feed_kg + ' kg';
+            document.getElementById('monthlyFeed').textContent = data.monthly_feed_kg + ' kg';
+            document.getElementById('monthlyCost').textContent = '$' + data.estimated_cost_monthly;
+        }
+    } catch (error) {
+        console.error('Error calculating feed:', error);
+    }
+}
+
+// Auto-calculate on input change
+document.addEventListener('DOMContentLoaded', function() {
+    ['prawnCount', 'avgWeight', 'feedingRate'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calculateFeed);
+    });
+
+    // Initial calculation
+    calculateFeed();
+});
+</script>
+
+<style>
+.stat-card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+.schedule-item {
+    border-left: 4px solid #28a745;
+    padding-left: 15px;
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 0 8px 8px 0;
+}
+
+.time-badge {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    color: #28a745;
+    font-size: 1.1rem;
+}
+
+.calculation-results {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #007bff;
+}
+
+.result-item {
+    padding: 5px 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.result-item:last-child {
+    border-bottom: none;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}AquaFarm Pro - Welcome{% endblock %}
+
+{% block content %}
+<div class="landing-page">
+    <div class="landing-hero"
+        style='background: url("{{ url_for("static", filename="images/bg.jpg") }}") no-repeat center center/cover; position: relative;'>
+        <div class="landing-overlay"
+            style="background: rgba(0,0,0,0.6); position:absolute; top:0; left:0; width:100%; height:100%;">
+        </div>
+        <div class="container text-center" style="position: relative; z-index: 2;">
+            <div class="hero-content animate-fade-in-up">
+                <div class="hero-icon mb-4">
+                    🦐
+                </div>
+                <h1 class="display-3 fw-bold mb-4 text-white">
+                    AquaFarm Pro
+                </h1>
+                <h2 class="h3 mb-4 text-white-75">
+                    Professional Prawn Farm Management System
+                </h2>
+                <p class="lead mb-5 text-white-75">
+                    Advanced AI-powered aquaculture management platform designed for sustainable 
+                    and profitable prawn farming operations. Monitor growth, optimize feeding, 
+                    manage diseases, and maximize your harvest yields with cutting-edge technology.
+                </p>
+
+                <!-- Key Features -->
+                <div class="row mb-5">
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="feature-highlight">
+                            <i class="fas fa-camera fa-2x mb-2 text-warning"></i>
+                            <h6 class="text-white">AI Image Analysis</h6>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="feature-highlight">
+                            <i class="fas fa-chart-line fa-2x mb-2 text-success"></i>
+                            <h6 class="text-white">Growth Prediction</h6>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="feature-highlight">
+                            <i class="fas fa-tint fa-2x mb-2 text-info"></i>
+                            <h6 class="text-white">Water Monitoring</h6>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="feature-highlight">
+                            <i class="fas fa-shield-alt fa-2x mb-2 text-danger"></i>
+                            <h6 class="text-white">Disease Management</h6>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CTA Button -->
+                <div class="mb-5">
+                    <a href="{{ url_for('home') }}" class="btn btn-success btn-lg px-5 py-3 get-started-btn">
+                        <i class="fas fa-rocket me-2"></i>
+                        Get Started
+                    </a>
+                </div>
+
+                <!-- Statistics -->
+                <div class="row text-center">
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-item">
+                            <h3 class="fw-bold text-warning">5</h3>
+                            <p class="text-white-75">Prawn Species</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-item">
+                            <h3 class="fw-bold text-success">5</h3>
+                            <p class="text-white-75">Disease Database</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-item">
+                            <h3 class="fw-bold text-info">870+</h3>
+                            <p class="text-white-75">Training Records</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-item">
+                            <h3 class="fw-bold text-primary">AI</h3>
+                            <p class="text-white-75">Powered Analytics</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Description Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4">
+                    <h2 class="h1 fw-bold mb-4">About AquaFarm Pro</h2>
+                    <p class="lead mb-4">
+                        AquaFarm Pro is a comprehensive aquaculture management system that leverages 
+                        artificial intelligence and modern web technologies to revolutionize prawn farming.
+                    </p>
+                    <div class="feature-list">
+                        <div class="feature-item mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>AI-Powered Image Analysis:</strong> Automated prawn size measurement, health assessment, and species identification
+                        </div>
+                        <div class="feature-item mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>Comprehensive Species Database:</strong> Detailed information on 5 major prawn species with cultivation guidelines
+                        </div>
+                        <div class="feature-item mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>Disease Management System:</strong> Complete database of 5 major diseases with prevention and treatment protocols
+                        </div>
+                        <div class="feature-item mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>Growth Prediction & Analytics:</strong> Advanced forecasting for optimal harvest timing and yield optimization
+                        </div>
+                        <div class="feature-item mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>Training Datasets:</strong> Over 870 training records across 5 datasets for machine learning development
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="sample-images">
+                        <div class="image-grid">
+                            <div class="sample-image-card">
+                                <img src="{{ url_for('static', filename='images/prawn1.jpg') }}" 
+                                    alt="Giant Freshwater Prawn" class="img-fluid rounded shadow-sm">
+                                <div class="image-overlay">
+                                    <h6 class="text-white mb-0">Giant Freshwater Prawn</h6>
+                                </div>
+                            </div>
+                            <div class="sample-image-card">
+                                <img src="{{ url_for('static', filename='images/prawn2.jpg') }}" 
+                                    alt="Pacific White Shrimp" class="img-fluid rounded shadow-sm">
+                                <div class="image-overlay">
+                                    <h6 class="text-white mb-0">Pacific White Shrimp</h6>
+                                </div>
+                            </div>
+                            <div class="sample-image-card">
+                                <img src="{{ url_for('static', filename='images/prawn3.jpg') }}" 
+                                    alt="Tiger Prawn" class="img-fluid rounded shadow-sm">
+                                <div class="image-overlay">
+                                    <h6 class="text-white mb-0">Tiger Prawn</h6>
+                                </div>
+                            </div>
+                            <div class="sample-image-card">
+                                <img src="{{ url_for('static', filename='images/prawn4.jpg') }}" 
+                                    alt="River Prawn" class="img-fluid rounded shadow-sm">
+                                <div class="image-overlay">
+                                    <h6 class="text-white mb-0">River Prawn</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Stack -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center mb-5">
+                    <h2 class="h1 fw-bold">Technology Stack</h2>
+                    <p class="lead">Built with modern web technologies and AI frameworks</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="tech-stack-card">
+                        <h4 class="fw-bold mb-3">
+                            <i class="fas fa-code text-primary me-2"></i>Frontend Technologies
+                        </h4>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fab fa-html5 text-danger me-2"></i>HTML5 & Semantic Markup</li>
+                            <li class="mb-2"><i class="fab fa-css3-alt text-primary me-2"></i>CSS3 & Advanced Animations</li>
+                            <li class="mb-2"><i class="fab fa-bootstrap text-purple me-2"></i>Bootstrap 5.3 Framework</li>
+                            <li class="mb-2"><i class="fab fa-js-square text-warning me-2"></i>JavaScript ES6+ & Chart.js</li>
+                            <li class="mb-2"><i class="fas fa-mobile-alt text-info me-2"></i>Responsive Design & PWA Ready</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-6 mb-4">
+                    <div class="tech-stack-card">
+                        <h4 class="fw-bold mb-3">
+                            <i class="fas fa-server text-success me-2"></i>Backend Technologies
+                        </h4>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fab fa-python text-primary me-2"></i>Python 3.8+ & Flask Framework</li>
+                            <li class="mb-2"><i class="fas fa-chart-bar text-info me-2"></i>Pandas & NumPy for Data Processing</li>
+                            <li class="mb-2"><i class="fas fa-brain text-warning me-2"></i>Matplotlib & Seaborn for Visualization</li>
+                            <li class="mb-2"><i class="fas fa-database text-success me-2"></i>JSON Data Storage & CSV Export</li>
+                            <li class="mb-2"><i class="fas fa-api text-danger me-2"></i>RESTful API Design</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

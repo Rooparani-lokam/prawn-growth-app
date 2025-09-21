@@ -1,0 +1,770 @@
+{% extends "base.html" %}
+
+{% block title %}AI Image Analysis - AquaFarm Pro{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center mb-3">
+                <a href="{{ url_for('home') }}" class="btn btn-outline-secondary me-3">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Home
+                </a>
+                <div>
+                    <h1 class="h2 fw-bold mb-1">
+                        <i class="fas fa-camera me-2 text-primary"></i>
+                        AI Image Analysis
+                    </h1>
+                    <p class="text-muted mb-0">Advanced computer vision for prawn health and growth analysis</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-upload me-2"></i>Upload Prawn Images
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="upload-zone" id="uploadZone">
+                        <div class="upload-content text-center py-5">
+                            <i class="fas fa-cloud-upload-alt fa-4x text-muted mb-3"></i>
+                            <h5>Drag & Drop Images or Click to Browse</h5>
+                            <p class="text-muted">Supports JPG, PNG, GIF up to 10MB each</p>
+                            <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+                            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                                <i class="fas fa-folder-open me-2"></i>Choose Files
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="imagePreview" class="mt-4" style="display: none;">
+                        <h6>Uploaded Images:</h6>
+                        <div id="previewContainer" class="row"></div>
+                        <button id="analyzeBtn" class="btn btn-success btn-lg mt-3" onclick="analyzeImages()">
+                            <i class="fas fa-brain me-2"></i>Analyze Images
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis Results -->
+    <div id="analysisResults" class="row" style="display: none;">
+        <!-- Measurements Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-info text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-ruler me-2"></i>Physical Measurements
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="measurement-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Total Length:</span>
+                            <strong id="totalLength" class="text-info">-</strong>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div id="lengthProgress" class="progress-bar bg-info" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="measurement-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Body Weight:</span>
+                            <strong id="bodyWeight" class="text-success">-</strong>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div id="weightProgress" class="progress-bar bg-success" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="measurement-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Carapace Length:</span>
+                            <strong id="carapaceLength" class="text-warning">-</strong>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div id="carapaceProgress" class="progress-bar bg-warning" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="measurement-item">
+                        <div class="d-flex justify-content-between">
+                            <span>Body Width:</span>
+                            <strong id="bodyWidth" class="text-primary">-</strong>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div id="widthProgress" class="progress-bar bg-primary" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Assessment Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-heartbeat me-2"></i>Health Assessment
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="health-score-circle mb-3">
+                        <canvas id="healthScoreChart" width="120" height="120"></canvas>
+                        <div class="health-score-text">
+                            <span id="healthScore" class="h4 fw-bold">-</span>
+                            <small class="d-block text-muted">Health Score</small>
+                        </div>
+                    </div>
+
+                    <div class="health-indicators">
+                        <div class="health-indicator mb-2">
+                            <div class="d-flex justify-content-between">
+                                <span>Overall Health:</span>
+                                <span id="overallHealth" class="badge bg-success">-</span>
+                            </div>
+                        </div>
+                        <div class="health-indicator mb-2">
+                            <div class="d-flex justify-content-between">
+                                <span>Activity Level:</span>
+                                <span id="activityLevel" class="badge bg-info">-</span>
+                            </div>
+                        </div>
+                        <div class="health-indicator mb-2">
+                            <div class="d-flex justify-content-between">
+                                <span>Shell Condition:</span>
+                                <span id="shellCondition" class="badge bg-primary">-</span>
+                            </div>
+                        </div>
+                        <div class="health-indicator">
+                            <div class="d-flex justify-content-between">
+                                <span>Coloration:</span>
+                                <span id="coloration" class="badge bg-secondary">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Species Identification Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-warning text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-search me-2"></i>Species Identification
+                    </h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="species-icon mb-3">
+                        <i class="fas fa-fish fa-3x text-warning"></i>
+                    </div>
+                    <h6 id="speciesName" class="mb-2">-</h6>
+                    <p id="speciesScientific" class="text-muted small mb-3">-</p>
+
+                    <div class="confidence-meter mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>Confidence:</small>
+                            <small id="confidenceText">-</small>
+                        </div>
+                        <div class="progress">
+                            <div id="confidenceBar" class="progress-bar bg-warning" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="growth-stage">
+                        <span class="badge bg-light text-dark">
+                            Growth Stage: <span id="growthStage">-</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visualization Charts -->
+        <div class="col-12 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Analysis Visualizations
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-4 mb-3">
+                            <h6 class="text-center mb-3">Size Comparison</h6>
+                            <canvas id="sizeComparisonChart" width="300" height="200"></canvas>
+                        </div>
+                        <div class="col-lg-4 mb-3">
+                            <h6 class="text-center mb-3">Health Radar</h6>
+                            <canvas id="healthRadarChart" width="300" height="200"></canvas>
+                        </div>
+                        <div class="col-lg-4 mb-3">
+                            <h6 class="text-center mb-3">Growth Prediction</h6>
+                            <canvas id="growthPredictionChart" width="300" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Recommendations -->
+        <div class="col-12 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>AI Recommendations & Suggestions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div id="recommendationsList" class="row">
+                        <!-- Recommendations will be populated by JavaScript -->
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-4 text-center">
+                        <button class="btn btn-success me-2" onclick="exportAnalysisReport()">
+                            <i class="fas fa-download me-1"></i>Export Report
+                        </button>
+                        <button class="btn btn-info me-2" onclick="shareResults()">
+                            <i class="fas fa-share me-1"></i>Share Results
+                        </button>
+                        <button class="btn btn-warning" onclick="scheduleFollowUp()">
+                            <i class="fas fa-calendar me-1"></i>Schedule Follow-up
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="text-center py-5" style="display: none;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Analyzing...</span>
+        </div>
+        <h5 class="mt-3">Analyzing Images...</h5>
+        <p class="text-muted">This may take a few seconds</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let uploadedImages = [];
+let analysisData = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    setupImageUpload();
+});
+
+function setupImageUpload() {
+    const fileInput = document.getElementById('fileInput');
+    const uploadZone = document.getElementById('uploadZone');
+
+    // File input change handler
+    fileInput.addEventListener('change', handleFileSelect);
+
+    // Drag and drop handlers
+    uploadZone.addEventListener('dragover', handleDragOver);
+    uploadZone.addEventListener('drop', handleDrop);
+    uploadZone.addEventListener('click', () => fileInput.click());
+}
+
+function handleDragOver(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.target.closest('.upload-zone').classList.add('drag-over');
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.target.closest('.upload-zone').classList.remove('drag-over');
+
+    const files = Array.from(e.dataTransfer.files);
+    processFiles(files);
+}
+
+function handleFileSelect(e) {
+    const files = Array.from(e.target.files);
+    processFiles(files);
+}
+
+function processFiles(files) {
+    const imageFiles = files.filter(file => file.type.startsWith('image/'));
+
+    if (imageFiles.length === 0) {
+        alert('Please select valid image files');
+        return;
+    }
+
+    uploadedImages = [];
+    const previewContainer = document.getElementById('previewContainer');
+    previewContainer.innerHTML = '';
+
+    imageFiles.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            uploadedImages.push({
+                file: file,
+                dataUrl: e.target.result
+            });
+
+            const previewCard = createPreviewCard(e.target.result, file.name, index);
+            previewContainer.appendChild(previewCard);
+        };
+        reader.readAsDataURL(file);
+    });
+
+    document.getElementById('imagePreview').style.display = 'block';
+}
+
+function createPreviewCard(dataUrl, filename, index) {
+    const col = document.createElement('div');
+    col.className = 'col-md-3 col-sm-6 mb-3';
+
+    col.innerHTML = `
+        <div class="card">
+            <img src="${dataUrl}" class="card-img-top" style="height: 150px; object-fit: cover;" alt="Preview ${index + 1}">
+            <div class="card-body p-2">
+                <h6 class="card-title small mb-1">${filename}</h6>
+                <small class="text-muted">Ready for analysis</small>
+            </div>
+        </div>
+    `;
+
+    return col;
+}
+
+async function analyzeImages() {
+    if (uploadedImages.length === 0) {
+        alert('Please upload images first');
+        return;
+    }
+
+    // Show loading
+    document.getElementById('loadingSpinner').style.display = 'block';
+    document.getElementById('analysisResults').style.display = 'none';
+
+    // Create form data
+    const formData = new FormData();
+    uploadedImages.forEach((img, index) => {
+        formData.append('file', img.file);
+    });
+
+    try {
+        const response = await fetch('/analyze-image', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error('Analysis failed');
+        }
+
+        analysisData = await response.json();
+        displayAnalysisResults(analysisData);
+
+    } catch (error) {
+        console.error('Analysis error:', error);
+        alert('Analysis failed. Please try again.');
+    } finally {
+        document.getElementById('loadingSpinner').style.display = 'none';
+    }
+}
+
+function displayAnalysisResults(data) {
+    // Update measurements
+    document.getElementById('totalLength').textContent = data.measurements.total_length + ' cm';
+    document.getElementById('bodyWeight').textContent = data.measurements.body_weight + ' g';
+    document.getElementById('carapaceLength').textContent = data.measurements.carapace_length + ' cm';
+    document.getElementById('bodyWidth').textContent = data.measurements.body_width + ' cm';
+
+    // Update progress bars
+    updateProgressBar('lengthProgress', data.measurements.total_length, 25);
+    updateProgressBar('weightProgress', data.measurements.body_weight, 50);
+    updateProgressBar('carapaceProgress', data.measurements.carapace_length, 10);
+    updateProgressBar('widthProgress', data.measurements.body_width, 8);
+
+    // Update health assessment
+    document.getElementById('overallHealth').textContent = data.health_assessment.overall_health;
+    document.getElementById('activityLevel').textContent = data.health_assessment.activity_level;
+    document.getElementById('shellCondition').textContent = data.health_assessment.shell_condition;
+    document.getElementById('coloration').textContent = data.health_assessment.coloration;
+
+    // Update species identification
+    const speciesData = getSpeciesData(data.species_identification.species);
+    document.getElementById('speciesName').textContent = speciesData.name;
+    document.getElementById('speciesScientific').textContent = speciesData.scientific_name;
+    document.getElementById('confidenceText').textContent = data.species_identification.confidence + '%';
+    document.getElementById('growthStage').textContent = data.growth_stage;
+
+    // Update confidence bar
+    document.getElementById('confidenceBar').style.width = data.species_identification.confidence + '%';
+
+    // Create visualizations
+    createHealthScoreChart(data.health_assessment.health_score);
+    createSizeComparisonChart(data.chart_data.size_comparison);
+    createHealthRadarChart(data.chart_data.health_indicators);
+    createGrowthPredictionChart(data.chart_data.growth_prediction);
+
+    // Display recommendations
+    displayRecommendations(data.recommendations);
+
+    // Show results
+    document.getElementById('analysisResults').style.display = 'block';
+
+    // Scroll to results
+    document.getElementById('analysisResults').scrollIntoView({ behavior: 'smooth' });
+}
+
+function updateProgressBar(elementId, value, max) {
+    const percentage = Math.min((value / max) * 100, 100);
+    document.getElementById(elementId).style.width = percentage + '%';
+}
+
+function createHealthScoreChart(score) {
+    const ctx = document.getElementById('healthScoreChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            datasets: [{
+                data: [score, 100 - score],
+                backgroundColor: ['#28a745', '#e9ecef'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    document.getElementById('healthScore').textContent = score + '%';
+}
+
+function createSizeComparisonChart(data) {
+    const ctx = document.getElementById('sizeComparisonChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [
+                {
+                    label: 'Current',
+                    data: data.current_values,
+                    backgroundColor: 'rgba(54, 162, 235, 0.8)'
+                },
+                {
+                    label: 'Average',
+                    data: data.average_values,
+                    backgroundColor: 'rgba(255, 206, 86, 0.8)'
+                },
+                {
+                    label: 'Optimal',
+                    data: data.optimal_values,
+                    backgroundColor: 'rgba(75, 192, 192, 0.8)'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function createHealthRadarChart(data) {
+    const ctx = document.getElementById('healthRadarChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                label: 'Health Indicators',
+                data: data.values,
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                borderColor: 'rgba(255, 99, 132, 1)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+}
+
+function createGrowthPredictionChart(data) {
+    const ctx = document.getElementById('growthPredictionChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.weeks,
+            datasets: [
+                {
+                    label: 'Predicted Weight',
+                    data: data.predicted_weight,
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    fill: true
+                },
+                {
+                    label: 'Optimal Weight',
+                    data: data.optimal_weight,
+                    borderColor: 'rgba(255, 159, 64, 1)',
+                    borderDash: [5, 5],
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Weight (g)'
+                    }
+                }
+            }
+        }
+    });
+}
+
+function displayRecommendations(recommendations) {
+    const container = document.getElementById('recommendationsList');
+    container.innerHTML = '';
+
+    recommendations.forEach((rec, index) => {
+        const col = document.createElement('div');
+        col.className = 'col-md-6 mb-3';
+
+        const iconClass = index === 0 ? 'fa-thumbs-up text-success' : 
+                         index === 1 ? 'fa-chart-line text-info' : 
+                         index === 2 ? 'fa-utensils text-warning' : 
+                         'fa-exclamation-triangle text-danger';
+
+        col.innerHTML = `
+            <div class="recommendation-item">
+                <div class="d-flex">
+                    <div class="recommendation-icon me-3">
+                        <i class="fas ${iconClass}"></i>
+                    </div>
+                    <div class="recommendation-text">
+                        <p class="mb-0">${rec}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        container.appendChild(col);
+    });
+}
+
+function getSpeciesData(species) {
+    const speciesMap = {
+        'macrobrachium_rosenbergii': {
+            name: 'Giant Freshwater Prawn',
+            scientific_name: 'Macrobrachium rosenbergii'
+        },
+        'penaeus_vannamei': {
+            name: 'Pacific White Shrimp',
+            scientific_name: 'Penaeus vannamei'
+        },
+        'macrobrachium_malcolmsonii': {
+            name: 'Indian River Prawn',
+            scientific_name: 'Macrobrachium malcolmsonii'
+        },
+        'penaeus_monodon': {
+            name: 'Giant Tiger Prawn',
+            scientific_name: 'Penaeus monodon'
+        },
+        'macrobrachium_nipponense': {
+            name: 'Oriental River Prawn',
+            scientific_name: 'Macrobrachium nipponense'
+        }
+    };
+
+    return speciesMap[species] || { name: 'Unknown Species', scientific_name: '' };
+}
+
+function exportAnalysisReport() {
+    if (!analysisData) return;
+
+    const report = {
+        timestamp: new Date().toISOString(),
+        measurements: analysisData.measurements,
+        health_assessment: analysisData.health_assessment,
+        species_identification: analysisData.species_identification,
+        growth_stage: analysisData.growth_stage,
+        recommendations: analysisData.recommendations
+    };
+
+    const dataStr = JSON.stringify(report, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', 'prawn_analysis_report.json');
+    linkElement.click();
+
+    showAlert('Analysis report exported successfully!', 'success');
+}
+
+function shareResults() {
+    if (navigator.share && analysisData) {
+        navigator.share({
+            title: 'Prawn Analysis Results',
+            text: `Health Score: ${analysisData.health_assessment.health_score}%, Species: ${getSpeciesData(analysisData.species_identification.species).name}`,
+            url: window.location.href
+        }).then(() => {
+            showAlert('Results shared successfully!', 'success');
+        }).catch(() => {
+            showAlert('Sharing failed', 'error');
+        });
+    } else {
+        // Fallback for browsers without Web Share API
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            showAlert('Link copied to clipboard!', 'success');
+        });
+    }
+}
+
+function scheduleFollowUp() {
+    showAlert('Follow-up scheduled for next week!', 'info');
+}
+
+function showAlert(message, type) {
+    // Create alert element
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show position-fixed`;
+    alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+
+    document.body.appendChild(alertDiv);
+
+    // Auto remove after 4 seconds
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.parentNode.removeChild(alertDiv);
+        }
+    }, 4000);
+}
+</script>
+
+<style>
+.upload-zone {
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.upload-zone:hover, .upload-zone.drag-over {
+    border-color: #007bff;
+    background-color: #f8f9fa;
+}
+
+.measurement-item .progress {
+    margin-top: 5px;
+}
+
+.health-score-circle {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
+}
+
+.health-score-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.recommendation-item {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 1rem;
+    border-left: 4px solid #007bff;
+}
+
+.recommendation-icon {
+    width: 40px;
+    height: 40px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    transition: box-shadow 0.15s ease-in-out;
+}
+
+.card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+}
+
+@media (max-width: 768px) {
+    .health-score-circle {
+        width: 100px;
+        height: 100px;
+    }
+}
+</style>
+{% endblock %}

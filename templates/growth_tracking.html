@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Growth Tracking - AquaFarm Pro{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center mb-3">
+                <a href="{{ url_for('home') }}" class="btn btn-outline-secondary me-3">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Home
+                </a>
+                <div>
+                    <h1 class="h2 fw-bold mb-1">
+                        <i class="fas fa-chart-line me-2 text-success"></i>
+                        Growth Tracking & Prediction
+                    </h1>
+                    <p class="text-muted mb-0">AI-powered analytics for optimal harvest timing and yield optimization</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-area me-2"></i>Growth Chart
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="growthChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calculator me-2"></i>Growth Predictions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="prediction-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Next Week:</span>
+                            <strong class="text-success">32.1g</strong>
+                        </div>
+                    </div>
+                    <div class="prediction-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Market Size ETA:</span>
+                            <strong class="text-info">45 days</strong>
+                        </div>
+                    </div>
+                    <div class="prediction-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Projected Harvest:</span>
+                            <strong class="text-warning">35.2 kg</strong>
+                        </div>
+                    </div>
+                    <div class="prediction-item">
+                        <div class="d-flex justify-content-between">
+                            <span>Est. Revenue:</span>
+                            <strong class="text-primary">$633</strong>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <button class="btn btn-success btn-sm w-100" onclick="exportGrowthData()">
+                        <i class="fas fa-download me-1"></i>Export Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-table me-2"></i>Growth Data Records
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="growthTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Age (Days)</th>
+                                    <th>Weight (g)</th>
+                                    <th>Length (cm)</th>
+                                    <th>Species</th>
+                                    <th>Growth Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in growth_data %}
+                                <tr>
+                                    <td>{{ record.date_measured }}</td>
+                                    <td>{{ record.age_days }}</td>
+                                    <td>{{ record.weight_g }}</td>
+                                    <td>{{ record.length_cm }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ record.species.replace('_', ' ').title() }}</span>
+                                    </td>
+                                    <td>
+                                        {% set growth_rate = (record.weight_g / record.age_days * 100) | round(2) %}
+                                        <span class="badge bg-{% if growth_rate > 25 %}success{% elif growth_rate > 15 %}warning{% else %}danger{% endif %}">
+                                            {{ growth_rate }}%
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    initializeGrowthChart();
+});
+
+function initializeGrowthChart() {
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    const chartData = {{ chart_data | tojson }};
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: chartData.weeks.map(w => `Week ${w}`),
+            datasets: [{
+                label: 'Actual Weight (g)',
+                data: chartData.actual_weight,
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'Predicted Weight (g)',
+                data: chartData.predicted_weight,
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                tension: 0.4,
+                borderDash: [5, 5],
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Weight (grams)'
+                    }
+                }
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Prawn Growth Tracking & Prediction'
+                }
+            }
+        }
+    });
+}
+
+function exportGrowthData() {
+    // Create CSV content
+    const table = document.getElementById('growthTable');
+    const rows = Array.from(table.rows);
+    const csv = rows.map(row => 
+        Array.from(row.cells).map(cell => cell.textContent.trim()).join(',')
+    ).join('\n');
+
+    // Download CSV
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'growth_data.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+
+    // Show success message
+    showAlert('Growth data exported successfully!', 'success');
+}
+
+function showAlert(message, type) {
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    alert.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alert.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+
+    document.body.appendChild(alert);
+
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.parentNode.removeChild(alert);
+        }
+    }, 4000);
+}
+</script>
+{% endblock %}
